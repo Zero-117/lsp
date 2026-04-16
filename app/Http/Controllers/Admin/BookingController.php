@@ -23,12 +23,21 @@ class BookingController extends Controller
         ]);
     }
 
+    public function show(Booking $booking): View
+    {
+        $booking->load(['user', 'flight.airline']);
+
+        return view('admin.bookings.show', [
+            'booking' => $booking,
+        ]);
+    }
+
     public function updateStatus(UpdateBookingStatusRequest $request, Booking $booking): RedirectResponse
     {
         $status = $request->validated('status');
 
         if ($status === Booking::STATUS_APPROVED && blank($booking->payment_proof)) {
-            return redirect()->route('admin.bookings.index')->with('error', 'Booking tidak bisa di-approve sebelum user mengunggah bukti pembayaran.');
+            return back()->with('error', 'Booking tidak bisa di-approve sebelum user mengunggah bukti pembayaran.');
         }
 
         $booking->update([
@@ -45,7 +54,7 @@ class BookingController extends Controller
         $booking->flight->refresh();
         $booking->flight->syncAvailabilityStatus();
 
-        return redirect()->route('admin.bookings.index')->with(
+        return back()->with(
             'status',
             $booking->status === Booking::STATUS_APPROVED ? 'Booking berhasil disetujui.' : 'Booking berhasil ditolak.'
         );

@@ -39,6 +39,7 @@ Route::middleware('auth')->group(function (): void {
         Route::resource('airlines', AirlineController::class)->except(['create', 'show']);
         Route::resource('flights', FlightController::class)->except(['create', 'show']);
         Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
+        Route::get('/bookings/{booking}', [AdminBookingController::class, 'show'])->name('bookings.show');
         Route::patch('/bookings/{booking}/status', [AdminBookingController::class, 'updateStatus'])->name('bookings.status');
     });
 

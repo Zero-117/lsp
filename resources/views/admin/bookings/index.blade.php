@@ -62,37 +62,43 @@
                                 <td class="px-6 py-4"><x-status-badge :value="$booking->status" /></td>
                                 <td class="px-6 py-4">
                                     <div class="flex justify-end">
-                                        @if ($booking->status === \App\Models\Booking::STATUS_PENDING)
-                                            <form method="POST" action="{{ route('admin.bookings.status', $booking) }}" class="w-full max-w-xs space-y-3">
-                                                @csrf
-                                                @method('PATCH')
-                                                <textarea name="admin_note" rows="3" class="form-field text-sm" placeholder="Catatan admin, misalnya valid, buram, atau perlu upload ulang."></textarea>
-                                                <div class="flex flex-col gap-2 sm:flex-row sm:justify-end">
-                                                    <button type="submit" name="status" value="approved" @disabled(blank($booking->payment_proof)) @class([
-                                                        'rounded-full px-4 py-2 text-xs font-semibold text-white transition',
-                                                        'bg-emerald-600 hover:bg-emerald-700' => filled($booking->payment_proof),
-                                                        'cursor-not-allowed bg-slate-300 text-slate-500' => blank($booking->payment_proof),
-                                                    ])>
-                                                        Approve
-                                                    </button>
-                                                    <button type="submit" name="status" value="rejected" class="rounded-full bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-700">
-                                                        Reject
-                                                    </button>
-                                                </div>
-                                                @if (blank($booking->payment_proof))
-                                                    <div class="text-right text-xs text-slate-400">Approve aktif setelah user upload bukti.</div>
-                                                @endif
-                                            </form>
-                                        @else
-                                            <div class="max-w-xs text-right text-xs text-slate-500">
-                                                <div>Sudah diproses</div>
-                                                @if ($booking->admin_note)
-                                                    <div class="mt-2 rounded-2xl border border-slate-200 bg-mist px-3 py-2 text-left text-slate-600">
-                                                        {{ $booking->admin_note }}
+                                        <div class="w-full max-w-xs space-y-3 text-right">
+                                            <a href="{{ route('admin.bookings.show', $booking) }}" class="inline-flex rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+                                                Lihat Detail
+                                            </a>
+
+                                            @if ($booking->status === \App\Models\Booking::STATUS_PENDING)
+                                                <form method="POST" action="{{ route('admin.bookings.status', $booking) }}" class="space-y-3">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <textarea name="admin_note" rows="3" class="form-field text-sm" placeholder="Catatan admin, misalnya valid, buram, atau perlu upload ulang."></textarea>
+                                                    <div class="flex flex-col gap-2 sm:flex-row sm:justify-end">
+                                                        <button type="submit" name="status" value="approved" @disabled(blank($booking->payment_proof)) @class([
+                                                            'rounded-full px-4 py-2 text-xs font-semibold text-white transition',
+                                                            'bg-emerald-600 hover:bg-emerald-700' => filled($booking->payment_proof),
+                                                            'cursor-not-allowed bg-slate-300 text-slate-500' => blank($booking->payment_proof),
+                                                        ])>
+                                                            Approve
+                                                        </button>
+                                                        <button type="submit" name="status" value="rejected" class="rounded-full bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-700">
+                                                            Reject
+                                                        </button>
                                                     </div>
-                                                @endif
-                                            </div>
-                                        @endif
+                                                    @if (blank($booking->payment_proof))
+                                                        <div class="text-xs text-slate-400">Approve aktif setelah user upload bukti.</div>
+                                                    @endif
+                                                </form>
+                                            @else
+                                                <div class="text-xs text-slate-500">
+                                                    <div>Sudah diproses</div>
+                                                    @if ($booking->admin_note)
+                                                        <div class="mt-2 rounded-2xl border border-slate-200 bg-mist px-3 py-2 text-left text-slate-600">
+                                                            {{ $booking->admin_note }}
+                                                        </div>
+                                                    @endif
+                                                </div>
+                                            @endif
+                                        </div>
                                     </div>
                                 </td>
                             </tr>
