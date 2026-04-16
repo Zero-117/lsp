@@ -1,0 +1,149 @@
+@extends('layouts.admin')
+
+{{-- Halaman admin untuk melihat, menambah, mengubah, dan menghapus akun. --}}
+@php
+    $editing = filled($editableUser);
+@endphp
+
+@section('content')
+    <div x-data="{ modalOpen: {{ $editing || $errors->any() ? 'true' : 'false' }} }" class="space-y-8">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <h1 class="section-title">Kelola User</h1>
+                <p class="mt-2 text-slate-600">Atur akun admin dan user dengan form yang responsif dan tervalidasi.</p>
+            </div>
+            <button type="button" @click="modalOpen = true" class="primary-button">Tambah User</button>
+        </div>
+
+        <div class="table-shell">
+            <div class="border-b border-slate-100 px-6 py-5">
+                <h2 class="text-xl font-semibold text-slate-900">Daftar User</h2>
+                <p class="mt-1 text-sm text-slate-500">Role yang tersedia hanya admin dan user.</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-100 text-sm">
+                    <thead class="bg-slate-50 text-left text-slate-500">
+                        <tr>
+                            <th class="px-6 py-4 font-medium">Nama</th>
+                            <th class="px-6 py-4 font-medium">Email</th>
+                            <th class="px-6 py-4 font-medium">Role</th>
+                            <th class="px-6 py-4 font-medium">Bergabung</th>
+                            <th class="px-6 py-4 font-medium text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse ($users as $user)
+                            <tr>
+                                <td class="px-6 py-4">
+                                    <div class="font-semibold text-slate-900">{{ $user->name }}</div>
+                                </td>
+                                <td class="px-6 py-4 text-slate-600">{{ $user->email }}</td>
+                                <td class="px-6 py-4"><x-status-badge :value="$user->role" /></td>
+                                <td class="px-6 py-4 text-slate-600">{{ $user->created_at->format('d M Y') }}</td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center justify-end gap-3">
+                                        <a href="{{ route('admin.users.edit', $user) }}" class="text-sm font-medium text-blue-600 hover:text-blue-700">Edit</a>
+                                        <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Hapus user ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-sm font-medium text-rose-600 hover:text-rose-700">Hapus</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="px-6 py-10 text-center text-slate-500">Belum ada user tersimpan.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            <div class="border-t border-slate-100 px-6 py-4">
+                {{ $users->links() }}
+            </div>
+        </div>
+
+        <div
+            x-show="modalOpen"
+            x-transition
+            x-cloak
+            class="modal-backdrop"
+        >
+            <div class="modal-shell">
+                <div @click.outside="modalOpen = false" class="modal-panel max-w-2xl">
+                    <div class="modal-body">
+                        <div class="flex items-start justify-between gap-4">
+                            <div>
+                                <div class="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">
+                                    {{ $editing ? 'Edit User' : 'Tambah User' }}
+                                </div>
+                                <h2 class="mt-3 text-2xl font-semibold text-slate-900">
+                                    {{ $editing ? 'Perbarui data akun' : 'Buat akun baru' }}
+                                </h2>
+                            </div>
+                            <button type="button" @click="modalOpen = false" class="rounded-full border border-slate-200 p-2 text-slate-500 hover:bg-slate-50">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <form method="POST" action="{{ $editing ? route('admin.users.update', $editableUser) : route('admin.users.store') }}" class="mt-6 space-y-4">
+                            @csrf
+                            @if ($editing)
+                                @method('PUT')
+                            @endif
+
+                            <label class="block">
+                                <span class="mb-2 block text-sm font-medium text-slate-700">Nama</span>
+                                <input type="text" name="name" value="{{ old('name', $editableUser->name ?? '') }}" class="form-field">
+                            </label>
+
+                            <label class="block">
+                                <span class="mb-2 block text-sm font-medium text-slate-700">Email</span>
+                                <input type="email" name="email" value="{{ old('email', $editableUser->email ?? '') }}" class="form-field">
+                            </label>
+
+                            <label class="block">
+                                <span class="mb-2 block text-sm font-medium text-slate-700">Role</span>
+                                <select name="role" class="form-field">
+                                    @foreach ($roles as $role)
+                                        <option value="{{ $role }}" @selected(old('role', $editableUser->role ?? 'user') === $role)>
+                                            {{ \Illuminate\Support\Str::headline($role) }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </label>
+
+                            <label class="block">
+                                <span class="mb-2 block text-sm font-medium text-slate-700">Password {{ $editing ? '(opsional)' : '' }}</span>
+                                <input type="password" name="password" class="form-field">
+                            </label>
+
+                            <label class="block">
+                                <span class="mb-2 block text-sm font-medium text-slate-700">Konfirmasi Password</span>
+                                <input type="password" name="password_confirmation" class="form-field">
+                            </label>
+
+                            <div class="flex flex-col gap-3 pt-2 sm:flex-row">
+                                @if ($editing)
+                                    <a href="{{ route('admin.users.index') }}" class="flex-1 rounded-2xl border border-slate-200 px-4 py-3 text-center text-sm font-medium text-slate-700 transition hover:bg-slate-50">
+                                        Batal
+                                    </a>
+                                @else
+                                    <button type="button" @click="modalOpen = false" class="flex-1 rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
+                                        Batal
+                                    </button>
+                                @endif
+                                <button type="submit" class="flex-1 rounded-2xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-[var(--shadow-soft)] transition hover:bg-slate-800">
+                                    {{ $editing ? 'Simpan Perubahan' : 'Tambah User' }}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection
